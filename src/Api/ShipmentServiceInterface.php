@@ -21,6 +21,13 @@ use Dhl\Sdk\ParcelDe\Shipping\Exception\ServiceException;
 interface ShipmentServiceInterface
 {
     /**
+     * Maximum number of shipments the API accepts in one call to create or cancel shipments.
+     *
+     * Larger batches must be split into multiple calls.
+     */
+    public const MAX_SHIPMENTS_PER_REQUEST = 30;
+
+    /**
      * GetVersion is the operation call used to query the latest version available on the web.
      *
      * @throws AuthenticationException
