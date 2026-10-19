@@ -54,6 +54,11 @@
             "php-http/discovery": false
         }
     },
+    "extra": {
+        "branch-alias": {
+            "dev-DHLGW-1583": "1.6.x-dev"
+        }
+    },
     "scripts": {
         "test": "phpunit -c test/phpunit.xml",
         "rector": "rector --dry-run",
