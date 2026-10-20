@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Constant `ShipmentServiceInterface::MAX_SHIPMENTS_PER_REQUEST` with the maximum number of shipments
+  the API accepts in one call to create or cancel shipments, for splitting larger batches into multiple calls
+
+### Deprecated
+
+- `ShipmentOrderRequestBuilderInterface::setRequestIndex()`, as the value is not used; response request indices
+  are the position of the shipment in the request. It will be removed in a future major release
+
 ## 1.5.0
 
 ### Fixed
