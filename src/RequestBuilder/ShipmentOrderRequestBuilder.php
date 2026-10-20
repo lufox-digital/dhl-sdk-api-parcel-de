@@ -39,6 +39,10 @@ class ShipmentOrderRequestBuilder implements ShipmentOrderRequestBuilderInterfac
      */
     private array $data = [];
 
+    /**
+     * @deprecated The value is not used; response request indices are the position of the shipment
+     *             in the request. Will be removed in a future major release.
+     */
     public function setRequestIndex(int $requestIndex): ShipmentOrderRequestBuilderInterface
     {
         $this->data['requestIndex'] = $requestIndex;
