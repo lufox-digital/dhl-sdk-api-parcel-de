@@ -98,10 +98,10 @@ class DomesticWithServices extends AbstractRequestData
             'returnReceipt' => true,
             'bulkyGoods' => true,
             'signedForByRecipient' => true,
-//                'identLastName' => 'Smith',
-//                'identFirstName' => 'Sam',
-//                'identDob' => '1970-01-01',
-//                'identMinAge' => '21',
+            'identLastName' => 'Smith',
+            'identFirstName' => 'Sam',
+            'identDob' => '1970-01-01',
+            'identMinAge' => 'A18',
             'parcelOutletRouting' => 'route@example.com',
             'goGreenPlus' => true,
             'returnShipmentGoGreenPlus' => true,
@@ -225,12 +225,12 @@ class DomesticWithServices extends AbstractRequestData
         if (!empty($data['signedForByRecipient'])) {
             $builder->setSignedForByRecipient();
         }
-//        $builder->setIdentCheck(
-//            $data['identLastName'],
-//            $data['identFirstName'],
-//            $data['identDob'],
-//            $data['identMinAge']
-//        );
+        $builder->setIdentCheck(
+            $data['identLastName'],
+            $data['identFirstName'],
+            $data['identDob'],
+            $data['identMinAge']
+        );
         $builder->setParcelOutletRouting($data['parcelOutletRouting']);
         if (!empty($data['goGreenPlus'])) {
             $builder->setGoGreenPlus();

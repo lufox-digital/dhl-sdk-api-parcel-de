@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.6.1
+
+### Fixed
+
+- `setIdentCheck()` now transmits the last name as `services.identCheck.lastName` and the first name as
+  `services.identCheck.firstName`; previously both values were swapped (DHLGW-1611). Callers that swapped
+  the arguments to work around this must pass them in the documented order `($lastName, $firstName)`
+
 ## 1.6.0
 
 ### Added

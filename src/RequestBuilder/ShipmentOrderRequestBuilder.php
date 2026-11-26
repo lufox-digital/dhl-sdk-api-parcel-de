@@ -690,8 +690,8 @@ class ShipmentOrderRequestBuilder implements ShipmentOrderRequestBuilderInterfac
 
             if (isset($this->data['services']['identCheck'])) {
                 $ident = new IdentCheck(
-                    $this->data['services']['identCheck']['surname'],
-                    $this->data['services']['identCheck']['givenName']
+                    $this->data['services']['identCheck']['givenName'],
+                    $this->data['services']['identCheck']['surname']
                 );
                 $ident->setDateOfBirth($this->data['services']['identCheck']['dateOfBirth'] ?? null);
                 $ident->setMinimumAge($this->data['services']['identCheck']['minimumAge'] ?? null);
