@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Service `paperlessCustoms` for shipment orders, see `PaperlessCustomsRequestBuilderInterface::setPaperlessCustoms()`
 - `ServiceException::getRetryAfter()` with the delay in seconds demanded by the API, e.g. if the rate limit is
   exceeded (exception code 429); the SDK does not wait or retry
+- Constants on `ShipmentOrderRequestBuilderInterface` with the limits of the API schema (field lengths, the
+  maximum of every amount, the postal code format, the number of customs items), for checking values before
+  a request is sent; outside the sandbox the SDK does not validate requests against the schema
 
 ### Changed
 

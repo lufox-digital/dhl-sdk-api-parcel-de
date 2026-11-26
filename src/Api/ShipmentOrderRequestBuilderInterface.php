@@ -48,6 +48,40 @@ interface ShipmentOrderRequestBuilderInterface
      */
     public const TRANSFER_NOTE_MAX_LENGTH = 35;
 
+    /*
+     * Field limits of the API schema, in characters. The API rejects longer values, see FieldLimitTest.
+     */
+
+    /** Recipient and shipper name, company name (name1, name2). */
+    public const NAME_MAX_LENGTH = 50;
+    public const STREET_NAME_MAX_LENGTH = 50;
+    public const STREET_NUMBER_MAX_LENGTH = 10;
+    public const ADDRESS_ADDITION_MAX_LENGTH = 60;
+    public const CITY_MAX_LENGTH = 40;
+    public const POSTAL_CODE_MIN_LENGTH = 3;
+    public const POSTAL_CODE_MAX_LENGTH = 10;
+    /** Postal code format as in the API schema, without delimiters. */
+    public const POSTAL_CODE_PATTERN = '^[0-9A-Za-z]+([ -]?[0-9A-Za-z]+)*$';
+    public const EMAIL_MAX_LENGTH = 80;
+    public const STATE_MAX_LENGTH = 20;
+    public const PHONE_MAX_LENGTH = 20;
+    public const SHIPMENT_REFERENCE_MIN_LENGTH = 8;
+    public const SHIPMENT_REFERENCE_MAX_LENGTH = 35;
+    /** Billing number: 10-digit account number, 2-digit procedure, 2-character participation. */
+    public const BILLING_NUMBER_LENGTH = 14;
+    /** Maximum of every amount: cash on delivery, additional insurance, customs item values and postal charges. */
+    public const AMOUNT_MAX_VALUE = 100000;
+    /** Customs export type description (content explanation). */
+    public const EXPORT_TYPE_DESCRIPTION_MAX_LENGTH = 80;
+    public const PLACE_OF_COMMITTAL_MAX_LENGTH = 35;
+    public const PERMIT_NUMBER_MAX_LENGTH = 30;
+    public const ATTESTATION_NUMBER_MAX_LENGTH = 30;
+    /** Sender's and addressee's customs reference. */
+    public const CUSTOMS_REFERENCE_MAX_LENGTH = 35;
+    public const MASTER_REFERENCE_NUMBER_MAX_LENGTH = 18;
+    public const EXPORT_ITEMS_MAX_COUNT = 99;
+    public const EXPORT_ITEM_DESCRIPTION_MAX_LENGTH = 256;
+
     /**
      * @deprecated The value is not used; response request indices are the position of the shipment
      *             in the request. Will be removed in a future major release.
