@@ -1,0 +1,4 @@
+HTTP/2 400 
+content-type: application/problem+json; charset=utf-8
+
+{"items":[{"documentType":"Invoice","validationMessages":[{"property":"documents[0].data","validationMessage":"Only PDF documents are accepted.","validationState":"Error"}]}]}

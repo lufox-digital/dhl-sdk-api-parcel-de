@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Service to upload customs documents (commercial or proforma invoice) for paperless customs clearance, see
+  `CustomsDocumentServiceInterface` and `CustomsDocumentServiceFactoryInterface`
+- Service `paperlessCustoms` for shipment orders, see `PaperlessCustomsRequestBuilderInterface::setPaperlessCustoms()`
+- `ServiceException::getRetryAfter()` with the delay in seconds demanded by the API, e.g. if the rate limit is
+  exceeded (exception code 429); the SDK does not wait or retry
+
+### Changed
+
+- Updated DHL API schema to v2.2.0
+- Exception messages contain the reason given by the API for errors reported without shipment items, e.g. invalid
+  credentials, and for error responses with content type `application/problem+json`
+- PDF files are never logged, even if they consist of printable characters only
+
+### Fixed
+
+- The HTTP status is available as exception code if an error response announces JSON but has no valid JSON body
+
 ## 1.6.1
 
 ### Fixed

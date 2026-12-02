@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace Dhl\Sdk\ParcelDe\Shipping\Service;
 
+use Dhl\Sdk\ParcelDe\Shipping\Api\CustomsDocumentServiceFactoryInterface;
+use Dhl\Sdk\ParcelDe\Shipping\Api\CustomsDocumentServiceInterface;
 use Dhl\Sdk\ParcelDe\Shipping\Api\Data\AuthenticationStorageInterface;
 use Dhl\Sdk\ParcelDe\Shipping\Api\ServiceFactoryInterface;
 use Dhl\Sdk\ParcelDe\Shipping\Api\ShipmentServiceInterface;
@@ -17,7 +19,7 @@ use Http\Discovery\Exception\NotFoundException;
 use Http\Discovery\Psr18ClientDiscovery;
 use Psr\Log\LoggerInterface;
 
-class ServiceFactory implements ServiceFactoryInterface
+class ServiceFactory implements ServiceFactoryInterface, CustomsDocumentServiceFactoryInterface
 {
     public function __construct(private readonly string $userAgent = '')
     {
@@ -41,5 +43,20 @@ class ServiceFactory implements ServiceFactoryInterface
         }
 
         return $httpServiceFactory->createShipmentService($authStorage, $logger, $sandboxMode);
+    }
+
+    public function createCustomsDocumentService(
+        AuthenticationStorageInterface $authStorage,
+        LoggerInterface $logger,
+        bool $sandboxMode = false
+    ): CustomsDocumentServiceInterface {
+        try {
+            $httpClient = Psr18ClientDiscovery::find();
+        } catch (NotFoundException $exception) {
+            throw ServiceExceptionFactory::createServiceException($exception);
+        }
+
+        return (new HttpServiceFactory($httpClient, $this->userAgent))
+            ->createCustomsDocumentService($authStorage, $logger, $sandboxMode);
     }
 }

@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Dhl\Sdk\ParcelDe\Shipping\RequestBuilder;
 
+use Dhl\Sdk\ParcelDe\Shipping\Api\PaperlessCustomsRequestBuilderInterface;
 use Dhl\Sdk\ParcelDe\Shipping\Api\ShipmentOrderRequestBuilderInterface;
 use Dhl\Sdk\ParcelDe\Shipping\Exception\RequestValidatorException;
 use Dhl\Sdk\ParcelDe\Shipping\Model\RequestType\BankAccount;
@@ -30,7 +31,7 @@ use Dhl\Sdk\ParcelDe\Shipping\Model\RequestType\ShipperAddress;
 use Dhl\Sdk\ParcelDe\Shipping\Model\RequestType\ShipperAddressRef;
 use Dhl\Sdk\ParcelDe\Shipping\Model\RequestType\Weight;
 
-class ShipmentOrderRequestBuilder implements ShipmentOrderRequestBuilderInterface
+class ShipmentOrderRequestBuilder implements PaperlessCustomsRequestBuilderInterface
 {
     /**
      * The collected data used to build the request
@@ -438,6 +439,13 @@ class ShipmentOrderRequestBuilder implements ShipmentOrderRequestBuilderInterfac
         return $this;
     }
 
+    public function setPaperlessCustoms(string $batchId): PaperlessCustomsRequestBuilderInterface
+    {
+        $this->data['services']['paperlessCustoms'] = $batchId;
+
+        return $this;
+    }
+
     public function setSignedForByRecipient(): ShipmentOrderRequestBuilderInterface
     {
         $this->data['services']['signedForByRecipient'] = true;
@@ -646,6 +654,7 @@ class ShipmentOrderRequestBuilder implements ShipmentOrderRequestBuilderInterfac
             $services->setPremium($this->data['services']['premium'] ?? null);
             $services->setBulkyGoods($this->data['services']['bulkyGoods'] ?? null);
             $services->setPostalDeliveryDutyPaid($this->data['services']['pddp'] ?? null);
+            $services->setPaperlessCustoms($this->data['services']['paperlessCustoms'] ?? null);
             $services->setGoGreenPlus($this->data['services']['goGreenPlus'] ?? null);
 
             match ($this->data['services']['endorsement'] ?? false) {

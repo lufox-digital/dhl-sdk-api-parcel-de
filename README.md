@@ -2,7 +2,7 @@
 
 The DHL Parcel DE Shipping API SDK package offers an interface to the following web services:
 
-- [DHL Parcel DE Shipping 2.1.7](https://developer.dhl.com/api-reference/parcel-de-shipping-post-parcel-germany-v2)
+- [DHL Parcel DE Shipping 2.2.0](https://developer.dhl.com/api-reference/parcel-de-shipping-post-parcel-germany-v2)
 
 ## Requirements
 
@@ -17,6 +17,7 @@ The DHL Parcel DE Shipping API SDK package offers an interface to the following 
 - `php-http/discovery`: Discovery service for HTTP client and message factory implementations
 - `php-http/httplug`: Pluggable HTTP client abstraction
 - `php-http/logger-plugin`: HTTP client logger plugin for HTTPlug
+- `php-http/multipart-stream-builder`: Builder for multipart requests (file upload)
 - `psr/http-client`: PSR-18 HTTP client interfaces
 - `psr/http-factory`: PSR-7 HTTP message factory interfaces
 - `psr/http-message`: PSR-7 HTTP message interfaces
@@ -62,6 +63,7 @@ The DHL Parcel DE Shipping API SDK supports the following features:
 
 * Validate Shipment
 * Create Shipment Order
+* Upload Customs Document
 * Delete Shipment Order
 
 ### Authentication
@@ -188,6 +190,56 @@ $requestBuilder->setPackageDetails(weightInKg: 2.4);
 
 $shipmentOrder = $requestBuilder->create();
 $shipments = $service->createShipments([$shipmentOrder], $orderConfiguration);
+```
+
+### Upload Customs Document
+
+Upload the invoice for an international shipment before the shipment order is created.
+The returned batch ID identifies the document and can be used for one shipment only.
+
+The document must be a PDF file of at most 1 MB. The file name may have up to 60 characters.
+
+#### Public API
+
+The library's components suitable for consumption comprise
+
+* services:
+  * customs document service factory
+  * customs document service
+* data transfer objects:
+  * [authentication storage](#Authentication)
+  * customs document
+  * customs document batch with batch ID and warnings
+
+#### Usage
+
+```php
+$logger = new \Psr\Log\NullLogger();
+
+$serviceFactory = new \Dhl\Sdk\ParcelDe\Shipping\Service\ServiceFactory();
+$service = $serviceFactory->createCustomsDocumentService($authStorage, $logger, sandboxMode: true);
+
+$document = new \Dhl\Sdk\ParcelDe\Shipping\Service\CustomsDocumentService\CustomsDocument(
+    content: file_get_contents('/path/to/invoice.pdf'),
+    filename: 'invoice.pdf',
+    reference: '000000123'
+);
+
+try {
+    $batchId = $service->uploadDocument($document)->getBatchId();
+} catch (\Dhl\Sdk\ParcelDe\Shipping\Exception\ServiceException $exception) {
+    if ($exception->getCode() === 429) {
+        // rate limit exceeded, the SDK does not retry
+        $seconds = $exception->getRetryAfter();
+    }
+}
+```
+
+Set the batch ID when [creating the shipment order](#create-shipment-order):
+
+```php
+$requestBuilder = new \Dhl\Sdk\ParcelDe\Shipping\RequestBuilder\ShipmentOrderRequestBuilder();
+$requestBuilder->setPaperlessCustoms($batchId);
 ```
 
 ### Delete Shipment Order

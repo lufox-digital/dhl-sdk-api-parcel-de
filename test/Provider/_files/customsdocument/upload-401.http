@@ -1,0 +1,23 @@
+HTTP/2 401 
+content-type: application/json
+content-length: 107
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+pragma: no-cache
+expires: 0
+strict-transport-security: max-age=31536000; includeSubDomains
+access-control-allow-origin: https://developer.dhl.com/
+vary: Origin
+access-control-allow-methods: GET,OPTIONS,POST,DELETE
+access-control-max-age: 7200
+access-control-allow-headers: Accept-Encoding,Accept-Language,Accept,Authorization,Cache-Control,Content-Language,Content-Length,Content-Type,Correlation-Id,Expires,Host,Last-Modified,Origin,Pragma,Referer,User-Agent,X-Forwarded-For,X-Forwarded-Port,X-Forwarded-Proto,X-Requested-With,Profile-ID,Environment-ID,developerID,api-username,My-Client-IP,originalURL
+access-control-expose-headers: Cache-Control,Content-Encoding,Content-Language,Content-Length,Content-Type,Correlation-Id,Expires,Last-Modified,Pragma,Referrer-Policy,Strict-Transport-Security,Vary,X-Content-Type-Options,X-DNS-Prefetch-Control,X-Frame-Options,X-XSS-Protection
+correlation-id: b7991d75-0b53-4a34-9397-ee40453f2b6e
+x-xss-protection: 1; mode=block
+content-security-policy: default-src 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests; block-all-mixed-content
+x-content-type-options: nosniff
+x-request-id: 193500b2-4296-4cfb-bb3f-0372ff8a80bf
+x-accel-buffering: no
+date: Wed, 02 Dec 2026 14:11:24 GMT
+via: 1.1 google
+
+{"title":"Unauthorized","status":401,"detail":"The credentials you provided are invalid.","statusCode":401}

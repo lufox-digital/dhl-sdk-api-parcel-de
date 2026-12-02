@@ -1,0 +1,23 @@
+HTTP/2 201 
+content-type: application/json
+content-length: 403
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+pragma: no-cache
+expires: 0
+strict-transport-security: max-age=31536000; includeSubDomains
+access-control-allow-origin: https://developer.dhl.com/
+vary: Origin
+access-control-allow-methods: GET,OPTIONS,POST,DELETE
+access-control-max-age: 7200
+access-control-allow-headers: Accept-Encoding,Accept-Language,Accept,Authorization,Cache-Control,Content-Language,Content-Length,Content-Type,Correlation-Id,Expires,Host,Last-Modified,Origin,Pragma,Referer,User-Agent,X-Forwarded-For,X-Forwarded-Port,X-Forwarded-Proto,X-Requested-With,Profile-ID,Environment-ID,developerID,api-username,My-Client-IP,originalURL
+access-control-expose-headers: Cache-Control,Content-Encoding,Content-Language,Content-Length,Content-Type,Correlation-Id,Expires,Last-Modified,Pragma,Referrer-Policy,Strict-Transport-Security,Vary,X-Content-Type-Options,X-DNS-Prefetch-Control,X-Frame-Options,X-XSS-Protection
+correlation-id: 041658cb-40ed-43e7-ad33-37a99af1c399
+x-xss-protection: 1; mode=block
+content-security-policy: default-src 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests; block-all-mixed-content
+x-content-type-options: nosniff
+x-request-id: d809bc9b-0119-49f9-9a7f-5e5dc913168c
+x-accel-buffering: no
+date: Wed, 02 Dec 2026 14:13:09 GMT
+via: 1.1 google
+
+{"batchId":"bee6ce9a-0faf-48af-8173-8acd962c8b21","documents":[{"id":"01a2371a-2337-7210-afe0-968ca9407e1e","filename":"invoice.pdf","userDefinedReference":"123456789012345678901234567890123456789012345678901234567890"}],"validationMessages":[{"property":"documents[0].userDefinedReference","validationMessage":"UserDefinedReference must be at maximum 60 characters long.","validationState":"Warning"}]}

@@ -1,0 +1,23 @@
+HTTP/2 400 
+content-type: application/json
+content-length: 237
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+pragma: no-cache
+expires: 0
+strict-transport-security: max-age=31536000; includeSubDomains
+access-control-allow-origin: https://developer.dhl.com/
+vary: Origin
+access-control-allow-methods: GET,OPTIONS,POST,DELETE
+access-control-max-age: 7200
+access-control-allow-headers: Accept-Encoding,Accept-Language,Accept,Authorization,Cache-Control,Content-Language,Content-Length,Content-Type,Correlation-Id,Expires,Host,Last-Modified,Origin,Pragma,Referer,User-Agent,X-Forwarded-For,X-Forwarded-Port,X-Forwarded-Proto,X-Requested-With,Profile-ID,Environment-ID,developerID,api-username,My-Client-IP,originalURL
+access-control-expose-headers: Cache-Control,Content-Encoding,Content-Language,Content-Length,Content-Type,Correlation-Id,Expires,Last-Modified,Pragma,Referrer-Policy,Strict-Transport-Security,Vary,X-Content-Type-Options,X-DNS-Prefetch-Control,X-Frame-Options,X-XSS-Protection
+correlation-id: 85a9603b-4987-49e2-97fc-b9cdd2a40fe3
+x-xss-protection: 1; mode=block
+content-security-policy: default-src 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests; block-all-mixed-content
+x-content-type-options: nosniff
+x-request-id: 06a67195-71cf-4c50-b9b7-9e51ce319a58
+x-accel-buffering: no
+date: Wed, 02 Dec 2026 14:11:21 GMT
+via: 1.1 google
+
+{"status":{"title":"Bad Request","status":400,"statusCode":400},"items":[{"validationMessages":[{"property":"documents[0].dataFileName","validationMessage":"File name must be at maximum 60 characters long.","validationState":"Error"}]}]}

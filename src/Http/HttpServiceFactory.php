@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace Dhl\Sdk\ParcelDe\Shipping\Http;
 
+use Dhl\Sdk\ParcelDe\Shipping\Api\CustomsDocumentServiceFactoryInterface;
+use Dhl\Sdk\ParcelDe\Shipping\Api\CustomsDocumentServiceInterface;
 use Dhl\Sdk\ParcelDe\Shipping\Api\Data\AuthenticationStorageInterface;
 use Dhl\Sdk\ParcelDe\Shipping\Api\ServiceFactoryInterface;
 use Dhl\Sdk\ParcelDe\Shipping\Api\ShipmentServiceInterface;
@@ -18,7 +20,9 @@ use Dhl\Sdk\ParcelDe\Shipping\Model\ResponseMapper\CreateShipmentResponseMapper;
 use Dhl\Sdk\ParcelDe\Shipping\Model\ResponseMapper\DeleteShipmentResponseMapper;
 use Dhl\Sdk\ParcelDe\Shipping\Model\ResponseMapper\ValidateShipmentResponseMapper;
 use Dhl\Sdk\ParcelDe\Shipping\Serializer\JsonSerializer;
+use Dhl\Sdk\ParcelDe\Shipping\Service\CustomsDocumentService;
 use Dhl\Sdk\ParcelDe\Shipping\Service\ShipmentService;
+use Http\Client\Common\Plugin;
 use Http\Client\Common\Plugin\AuthenticationPlugin;
 use Http\Client\Common\Plugin\ContentLengthPlugin;
 use Http\Client\Common\Plugin\HeaderDefaultsPlugin;
@@ -31,8 +35,13 @@ use Http\Message\Formatter\FullHttpMessageFormatter;
 use Psr\Http\Client\ClientInterface;
 use Psr\Log\LoggerInterface;
 
-class HttpServiceFactory implements ServiceFactoryInterface
+class HttpServiceFactory implements ServiceFactoryInterface, CustomsDocumentServiceFactoryInterface
 {
+    /**
+     * Bodies not to be logged: PDF files, even if printable, and other binary data.
+     */
+    private const LOG_OMIT_BODY_REGEX = '/%PDF-|[\x00-\x09\x0C\x0E-\x1F\x7F]/';
+
     private bool $schemaValidation = true;
 
     public function __construct(private readonly ClientInterface $httpClient, private readonly string $userAgent = '')
@@ -63,11 +72,14 @@ class HttpServiceFactory implements ServiceFactoryInterface
         }
     }
 
-    public function createShipmentService(
+    /**
+     * @param Plugin[] $requestPlugins Plugins to process the complete request before it is logged and sent.
+     */
+    private function createClient(
         AuthenticationStorageInterface $authStorage,
         LoggerInterface $logger,
-        bool $sandboxMode = false
-    ): ShipmentServiceInterface {
+        array $requestPlugins = []
+    ): ClientInterface {
         $userAuth = new BasicAuth($authStorage->getUser(), $authStorage->getPassword());
 
         $headers = [
@@ -77,16 +89,28 @@ class HttpServiceFactory implements ServiceFactoryInterface
             'dhl-api-key' => $authStorage->getApiKey(),
         ];
 
-        $client = new PluginClient(
+        return new PluginClient(
             $this->httpClient,
             [
                 new HeaderDefaultsPlugin($headers),
                 new AuthenticationPlugin($userAuth),
                 new ContentLengthPlugin(),
-                new RequestValidatorPlugin($logger, $this->schemaValidation),
-                new LoggerPlugin($logger, new FullHttpMessageFormatter(null)),
+                ...$requestPlugins,
+                new LoggerPlugin($logger, new FullHttpMessageFormatter(null, self::LOG_OMIT_BODY_REGEX)),
                 new OrderErrorPlugin($logger),
             ]
+        );
+    }
+
+    public function createShipmentService(
+        AuthenticationStorageInterface $authStorage,
+        LoggerInterface $logger,
+        bool $sandboxMode = false
+    ): ShipmentServiceInterface {
+        $client = $this->createClient(
+            $authStorage,
+            $logger,
+            [new RequestValidatorPlugin($logger, $this->schemaValidation)]
         );
 
         try {
@@ -106,5 +130,25 @@ class HttpServiceFactory implements ServiceFactoryInterface
             $requestFactory,
             $streamFactory
         );
+    }
+
+    /**
+     * The request is not validated against the API schema, as the validator does not support multipart requests.
+     */
+    public function createCustomsDocumentService(
+        AuthenticationStorageInterface $authStorage,
+        LoggerInterface $logger,
+        bool $sandboxMode = false
+    ): CustomsDocumentServiceInterface {
+        try {
+            return new CustomsDocumentService(
+                $this->createClient($authStorage, $logger),
+                $sandboxMode ? self::BASE_URL_SANDBOX : self::BASE_URL_PRODUCTION,
+                Psr17FactoryDiscovery::findRequestFactory(),
+                Psr17FactoryDiscovery::findStreamFactory()
+            );
+        } catch (NotFoundException $exception) {
+            throw ServiceExceptionFactory::createServiceException($exception);
+        }
     }
 }

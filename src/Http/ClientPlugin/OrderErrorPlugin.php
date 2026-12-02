@@ -29,12 +29,20 @@ final class OrderErrorPlugin implements Plugin
     }
 
     /**
-     * Returns TRUE if the response contains a detailed error response.
+     * Read the JSON response body. Returns NULL if the response does not contain a detailed error response.
+     *
+     * @return mixed[]|null
      */
-    private function isDetailedErrorResponse(ResponseInterface $response): bool
+    private function getResponseData(ResponseInterface $response): ?array
     {
-        $contentTypes = $response->getHeader('Content-Type');
-        return $contentTypes && ($contentTypes[0] === 'application/json');
+        $mediaType = strtolower(trim(explode(';', $response->getHeaderLine('Content-Type'))[0]));
+        if (!in_array($mediaType, ['application/json', 'application/problem+json'], true)) {
+            return null;
+        }
+
+        $responseData = \json_decode((string) $response->getBody(), true);
+
+        return is_array($responseData) ? $responseData : null;
     }
 
     private function createTechnicalErrorMessage(string $propertyPath, string $message): string
@@ -43,25 +51,10 @@ final class OrderErrorPlugin implements Plugin
     }
 
     /**
-     * @param string[]|int[] $itemStatus
-     * @param array{
-     *            array{'property'?: string, 'validationState': string, 'validationMessage': string}
-     *        }|array{} $itemMessages
+     * @param string[][] $itemMessages
      */
-    private function createValidationErrorMessage(array $itemStatus, array $itemMessages): string
+    private function formatValidationMessages(array $itemMessages): string
     {
-        $message = '';
-
-        if ($itemStatus['statusCode'] === 200) {
-            return $message;
-        }
-
-        $message .= $itemStatus['detail'] ?? $itemStatus['title'];
-
-        if ($itemMessages === []) {
-            return $message;
-        }
-
         $itemMessages = array_map(
             function (array $itemMessage): string {
                 if (!isset($itemMessage['property'])) {
@@ -81,33 +74,45 @@ final class OrderErrorPlugin implements Plugin
             $itemMessages
         );
 
-        return $message . "\n" . implode("\n", $itemMessages);
+        return implode("\n", $itemMessages);
     }
 
     /**
-     * Try to extract the error message from the response. If not possible, return default message.
-     *
-     * @param array{
-     *     'status': array{'title': string, 'statusCode': int, 'detail': string},
-     *     'items': array{
-     *                  array{
-     *                      'propertyPath': string,
-     *                      'message': string
-     *                 }
-     *             }|array{
-     *                  array{
-     *                      'requestIndex'?: int,
-     *                      'shipmentNo'?: string,
-     *                      'sstatus': array{'title': string, 'statusCode': int, 'detail'?: string},
-     *                      'validationMessages'?: string[][]
-     *                 }
-     *             }
-     * } $responseData
+     * @param string[]|int[] $itemStatus
+     * @param string[][] $itemMessages
      */
-    private function createErrorMessage(array $responseData, string $defaultMessage): string
+    private function createValidationErrorMessage(array $itemStatus, array $itemMessages): string
     {
-        if (!isset($responseData['status'], $responseData['items'])) {
-            return $defaultMessage;
+        $message = '';
+
+        if ($itemStatus['statusCode'] === 200) {
+            return $message;
+        }
+
+        $message .= $itemStatus['detail'] ?? $itemStatus['title'];
+
+        if ($itemMessages === []) {
+            return $message;
+        }
+
+        return $message . "\n" . $this->formatValidationMessages($itemMessages);
+    }
+
+    /**
+     * Try to extract the error message from the response. If not possible, return the reason phrase.
+     *
+     * The API reports errors either as items with an overall status or as a status at top level, without items.
+     *
+     * @param mixed[] $responseData
+     */
+    private function createErrorMessage(array $responseData, ResponseInterface $response): string
+    {
+        $items = $responseData['items'] ?? [];
+        $status = is_array($responseData['status'] ?? null) ? $responseData['status'] : $responseData;
+        $detail = $status['detail'] ?? $status['title'] ?? '';
+
+        if ($items === [] && $detail === '') {
+            return $response->getReasonPhrase();
         }
 
         $messages = array_map(
@@ -122,6 +127,8 @@ final class OrderErrorPlugin implements Plugin
                         $responseItem['sstatus'],
                         $responseItem['validationMessages'] ?? []
                     );
+                } elseif (isset($responseItem['validationMessages'])) {
+                    $message = $this->formatValidationMessages($responseItem['validationMessages']);
                 } else {
                     $message = '';
                 }
@@ -134,14 +141,20 @@ final class OrderErrorPlugin implements Plugin
 
                 return $message;
             },
-            $responseData['items']
+            $items
         );
 
         $messages = array_filter($messages);
         sort($messages);
 
-        $responseStatus = $responseData['status'];
-        array_unshift($messages, sprintf('Error %s: %s', $responseStatus['statusCode'], $responseStatus['detail']));
+        array_unshift(
+            $messages,
+            sprintf(
+                'Error %s: %s',
+                $status['statusCode'] ?? $response->getStatusCode(),
+                $detail ?: $response->getReasonPhrase()
+            )
+        );
 
         return implode("\n", $messages);
     }
@@ -158,7 +171,9 @@ final class OrderErrorPlugin implements Plugin
         $fnFulfilled = function (ResponseInterface $response) use ($request): ResponseInterface {
             $statusCode = $response->getStatusCode();
 
-            if (!$this->isDetailedErrorResponse($response)) {
+            $responseData = $this->getResponseData($response);
+
+            if ($responseData === null) {
                 if ($statusCode === 401 || $statusCode === 403) {
                     $errorMessage = 'Authentication failed. Please check your access credentials.';
                     throw new AuthenticationErrorHttpException($errorMessage, $request, $response);
@@ -168,9 +183,7 @@ final class OrderErrorPlugin implements Plugin
                     throw new HttpException($response->getReasonPhrase(), $request, $response);
                 }
             } else {
-                $responseJson = (string)$response->getBody();
-                $responseData = \json_decode($responseJson, true, 512, JSON_THROW_ON_ERROR) ?: [];
-                $errorMessage = $this->createErrorMessage($responseData, $response->getReasonPhrase());
+                $errorMessage = $this->createErrorMessage($responseData, $response);
 
                 if ($statusCode === 401 || $statusCode === 403) {
                     throw new AuthenticationErrorHttpException($errorMessage, $request, $response);

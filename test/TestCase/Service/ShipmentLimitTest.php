@@ -20,7 +20,7 @@ class ShipmentLimitTest extends TestCase
     #[\PHPUnit\Framework\Attributes\Test]
     public function limitMatchesSchema(): void
     {
-        $schema = Yaml::parseFile(__DIR__ . '/../../../src/Http/ClientPlugin/parcel-de-shipping-v2.1.14.yaml');
+        $schema = Yaml::parseFile(__DIR__ . '/../../../src/Http/ClientPlugin/parcel-de-shipping-v2.2.0.yaml');
         $maxItems = $schema['components']['schemas']['ShipmentOrderRequest']['properties']['shipments']['maxItems'];
 
         self::assertSame($maxItems, ShipmentServiceInterface::MAX_SHIPMENTS_PER_REQUEST);

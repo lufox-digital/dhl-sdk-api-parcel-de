@@ -35,7 +35,7 @@ final class RequestValidatorPlugin implements Plugin
     private function validateRequest(RequestInterface $request): void
     {
         $validator = (new ValidatorBuilder())
-            ->fromYamlFile(__DIR__ . '/parcel-de-shipping-v2.1.14.yaml')
+            ->fromYamlFile(__DIR__ . '/parcel-de-shipping-v2.2.0.yaml')
             ->getRequestValidator();
 
         try {

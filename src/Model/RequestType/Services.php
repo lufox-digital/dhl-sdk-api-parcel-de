@@ -103,6 +103,11 @@ class Services implements \JsonSerializable
     private ?bool $postalDeliveryDutyPaid = null;
 
     /**
+     * Batch ID of the uploaded customs document, enables paperless customs clearance.
+     */
+    private ?string $paperlessCustoms = null;
+
+    /**
      * Delivery must be signed for by the recipient and not by DHL staff
      */
     private ?bool $signedForByRecipient = null;
@@ -207,6 +212,11 @@ class Services implements \JsonSerializable
     public function setPostalDeliveryDutyPaid(?bool $postalDeliveryDutyPaid): void
     {
         $this->postalDeliveryDutyPaid = $postalDeliveryDutyPaid;
+    }
+
+    public function setPaperlessCustoms(?string $paperlessCustoms): void
+    {
+        $this->paperlessCustoms = $paperlessCustoms;
     }
 
     public function setSignedForByRecipient(?bool $signedForByRecipient): void
