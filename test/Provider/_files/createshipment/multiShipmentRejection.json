@@ -1,0 +1,48 @@
+{
+  "status": {
+    "title": "Multi-Status",
+    "status": 207,
+    "detail": "0 of 2 shipments successfully printed.",
+    "statusCode": 207
+  },
+  "items": [
+    {
+      "sstatus": {
+        "title": "Bad Request",
+        "status": 400,
+        "statusCode": 400
+      },
+      "validationMessages": [
+        {
+          "property": "details.weight",
+          "validationMessage": "Maximum weight is 1 kg for a Kleinpaket – merchandise shipment. Shipments up to 31,5 kg weight can be sent as DHL Paket",
+          "validationState": "Error"
+        }
+      ]
+    },
+    {
+      "sstatus": {
+        "title": "Bad Request",
+        "status": 400,
+        "statusCode": 400
+      },
+      "validationMessages": [
+        {
+          "property": "details.dim",
+          "validationMessage": "The length entered is too long.",
+          "validationState": "Error"
+        },
+        {
+          "property": "details.dim",
+          "validationMessage": "The height entered is too high.",
+          "validationState": "Error"
+        },
+        {
+          "property": "details.dim",
+          "validationMessage": "The width entered is too wide.",
+          "validationState": "Error"
+        }
+      ]
+    }
+  ]
+}

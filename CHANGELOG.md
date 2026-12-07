@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## 1.7.0
 
 ### Added
 
@@ -17,10 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Constants on `ShipmentOrderRequestBuilderInterface` with the limits of the API schema (field lengths, the
   maximum of every amount, the postal code format, the number of customs items), for checking values before
   a request is sent; outside the sandbox the SDK does not validate requests against the schema
+- `ShipmentOrderServiceInterface::createShipmentOrders()`, implemented by the shipment service, returns one
+  `ShipmentOrderResultInterface` per shipment order, including DHL's reason for rejected ones; unlike
+  `createShipments()`, a batch in which all shipment orders are rejected does not throw
 
 ### Changed
 
 - Updated DHL API schema to v2.2.0
+- The messages of `validateShipments()` no longer contain empty parentheses for validation messages without a
+  property: `Error: …` instead of `Error (): …`
 - Exception messages contain the reason given by the API for errors reported without shipment items, e.g. invalid
   credentials, and for error responses with content type `application/problem+json`
 - PDF files are never logged, even if they consist of printable characters only

@@ -9,12 +9,13 @@ declare(strict_types=1);
 namespace Dhl\Sdk\ParcelDe\Shipping\Model\ResponseMapper;
 
 use Dhl\Sdk\ParcelDe\Shipping\Api\Data\ValidationResultInterface;
-use Dhl\Sdk\ParcelDe\Shipping\Model\ResponseType\ValidationMessage;
 use Dhl\Sdk\ParcelDe\Shipping\Model\ShipmentResponse;
 use Dhl\Sdk\ParcelDe\Shipping\Service\ShipmentService\ValidationResult;
 
 class ValidateShipmentResponseMapper
 {
+    use ValidationMessageTrait;
+
     /**
      * Map the webservice data structure to response objects suitable for third-party consumption.
      *
@@ -26,17 +27,7 @@ class ValidateShipmentResponseMapper
 
         foreach ($response->getItems() as $index => $item) {
             if (!empty($item->getValidationMessages())) {
-                $itemMessages = array_map(
-                    fn(ValidationMessage $itemMessage): string => sprintf(
-                        '%s (%s): %s',
-                        $itemMessage->getValidationState(),
-                        $itemMessage->getProperty(),
-                        $itemMessage->getValidationMessage()
-                    ),
-                    $item->getValidationMessages()
-                );
-
-                $message = implode("\n", $itemMessages);
+                $message = $this->formatValidationMessages($item);
             } else {
                 $message = $item->getStatus()->getDetail() ?? $item->getStatus()->getTitle();
             }

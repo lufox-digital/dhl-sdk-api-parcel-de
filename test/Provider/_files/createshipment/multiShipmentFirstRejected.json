@@ -1,0 +1,40 @@
+{
+  "status": {
+    "title": "Multi-Status",
+    "status": 207,
+    "detail": "1 of 2 shipments successfully printed.",
+    "statusCode": 207
+  },
+  "items": [
+    {
+      "sstatus": {
+        "title": "Bad Request",
+        "status": 400,
+        "statusCode": 400
+      },
+      "validationMessages": [
+        {
+          "property": "details.weight",
+          "validationMessage": "Maximum weight is 1 kg for a Kleinpaket – merchandise shipment. Shipments up to 31,5 kg weight can be sent as DHL Paket",
+          "validationState": "Error"
+        }
+      ]
+    },
+    {
+      "shipmentNo": "0034043333362010008687776",
+      "sstatus": {
+        "title": "OK",
+        "status": 200,
+        "statusCode": 200
+      },
+      "shipmentRefNo": "000000000",
+      "routingCode": "40327610117+99000909086001",
+      "label": {
+        "b64": "JVBERi0xLjQK",
+        "fileFormat": "PDF",
+        "printFormat": "910-300-710"
+      },
+      "validationMessages": []
+    }
+  ]
+}

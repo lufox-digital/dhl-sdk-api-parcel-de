@@ -9,7 +9,7 @@ declare(strict_types=1);
 namespace Dhl\Sdk\ParcelDe\Shipping\Service;
 
 use Dhl\Sdk\ParcelDe\Shipping\Api\Data\OrderConfigurationInterface;
-use Dhl\Sdk\ParcelDe\Shipping\Api\ShipmentServiceInterface;
+use Dhl\Sdk\ParcelDe\Shipping\Api\ShipmentOrderServiceInterface;
 use Dhl\Sdk\ParcelDe\Shipping\Exception\AuthenticationErrorHttpException;
 use Dhl\Sdk\ParcelDe\Shipping\Exception\DetailedErrorHttpException;
 use Dhl\Sdk\ParcelDe\Shipping\Exception\SchemaErrorException;
@@ -18,13 +18,14 @@ use Dhl\Sdk\ParcelDe\Shipping\Model\ResponseMapper\CreateShipmentResponseMapper;
 use Dhl\Sdk\ParcelDe\Shipping\Model\ResponseMapper\DeleteShipmentResponseMapper;
 use Dhl\Sdk\ParcelDe\Shipping\Model\ResponseMapper\ValidateShipmentResponseMapper;
 use Dhl\Sdk\ParcelDe\Shipping\Model\ShipmentOrderRequest;
+use Dhl\Sdk\ParcelDe\Shipping\Model\ShipmentResponse;
 use Dhl\Sdk\ParcelDe\Shipping\Serializer\JsonSerializer;
 use Dhl\Sdk\ParcelDe\Shipping\Service\ShipmentService\OrderConfiguration;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 
-class ShipmentService implements ShipmentServiceInterface
+class ShipmentService implements ShipmentOrderServiceInterface
 {
     private const OPERATION_ORDERS = 'orders';
 
@@ -161,6 +162,70 @@ class ShipmentService implements ShipmentServiceInterface
             $responseObject = $this->serializer->decode($responseJson);
 
             return $this->createShipmentResponseMapper->map($responseObject);
+        } catch (AuthenticationErrorHttpException $exception) {
+            throw ServiceExceptionFactory::createAuthenticationException($exception);
+        } catch (DetailedErrorHttpException | SchemaErrorException $exception) {
+            throw ServiceExceptionFactory::createDetailedServiceException($exception);
+        } catch (\Throwable $exception) {
+            throw ServiceExceptionFactory::createServiceException($exception);
+        }
+    }
+
+    /**
+     * Read the outcome per shipment order from a rejected request.
+     *
+     * DHL answers a batch in which all orders fail with a response that still holds an item with status and
+     * validation messages per order. Other errors (schema, authentication) hold no such items.
+     *
+     * @throws \Exception
+     */
+    private function getOrderResponse(DetailedErrorHttpException $exception, int $orderCount): ?ShipmentResponse
+    {
+        $responseJson = (string) $exception->getResponse()->getBody();
+        $responseData = \json_decode($responseJson, true) ?: [];
+        $items = $responseData['items'] ?? [];
+
+        if (count($items) !== $orderCount || count(array_column($items, 'sstatus')) !== $orderCount) {
+            return null;
+        }
+
+        return $this->serializer->decode($responseJson);
+    }
+
+    public function createShipmentOrders(
+        array $shipmentOrders,
+        ?OrderConfigurationInterface $configuration = null
+    ): array {
+        if (!$configuration instanceof OrderConfigurationInterface) {
+            $configuration = new OrderConfiguration();
+        }
+
+        $query = $this->getQuery([], $configuration);
+        $uri = sprintf('%s/%s', $this->baseUrl, self::OPERATION_ORDERS);
+        if ($query !== '') {
+            $uri = "$uri?$query";
+        }
+
+        try {
+            $shipmentOrderRequest = $this->getShipmentOrderRequest($shipmentOrders);
+            $shipmentOrderRequest->setProfile($configuration->getProfile());
+
+            $payload = $this->serializer->encode($shipmentOrderRequest);
+            $stream = $this->streamFactory->createStream($payload);
+
+            $httpRequest = $this->requestFactory->createRequest('POST', $uri)->withBody($stream);
+
+            try {
+                $response = $this->client->sendRequest($httpRequest);
+                $responseObject = $this->serializer->decode((string) $response->getBody());
+            } catch (DetailedErrorHttpException $exception) {
+                $responseObject = $this->getOrderResponse($exception, count($shipmentOrders));
+                if (!$responseObject instanceof ShipmentResponse) {
+                    throw $exception;
+                }
+            }
+
+            return $this->createShipmentResponseMapper->mapOrderResults($responseObject);
         } catch (AuthenticationErrorHttpException $exception) {
             throw ServiceExceptionFactory::createAuthenticationException($exception);
         } catch (DetailedErrorHttpException | SchemaErrorException $exception) {

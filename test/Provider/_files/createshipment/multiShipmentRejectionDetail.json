@@ -1,0 +1,43 @@
+{
+  "status": {
+    "title": "Multi-Status",
+    "status": 207,
+    "detail": "1 of 2 shipments successfully printed.",
+    "statusCode": 207
+  },
+  "items": [
+    {
+      "shipmentNo": "0034043333301010000010007",
+      "sstatus": {
+        "title": "OK",
+        "status": 200,
+        "statusCode": 200
+      },
+      "label": {
+        "b64": "JVBERi0xLjQK",
+        "fileFormat": "PDF",
+        "printFormat": "910-300-710"
+      },
+      "validationMessages": []
+    },
+    {
+      "sstatus": {
+        "title": "Bad Request",
+        "status": 400,
+        "statusCode": 400,
+        "detail": "The shipment could not be created."
+      },
+      "validationMessages": [
+        {
+          "validationMessage": "The product is not available for the billing number.",
+          "validationState": "Error"
+        },
+        {
+          "property": "details.weight",
+          "validationMessage": "The weight is too high.",
+          "validationState": "Error"
+        }
+      ]
+    }
+  ]
+}
