@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The HTTP status is available as exception code if an error response announces JSON but has no valid JSON body
+- Cash on delivery transfer notes are shortened to the API limit of two notes with 35 characters each, counted
+  in characters: text that does not fit is wrapped between words, split within words if that is not enough, and
+  cut after the second note; invalid UTF-8 is replaced
 
 ## 1.6.1
 

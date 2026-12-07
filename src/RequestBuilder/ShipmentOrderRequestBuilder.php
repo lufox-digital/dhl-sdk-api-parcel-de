@@ -523,6 +523,65 @@ class ShipmentOrderRequestBuilder implements PaperlessCustomsRequestBuilderInter
         return $this;
     }
 
+    /**
+     * Fit the given notes into the two transfer notes the API accepts.
+     *
+     * Lengths are counted in characters, not bytes, so multibyte characters are never cut.
+     * Notes that already fit are kept as given. Otherwise the text is wrapped between words.
+     * If it does not fit into two notes that way, it is split by characters and cut after two notes.
+     *
+     * @param array<string|null> $notes
+     * @return string[] At most two notes of at most TRANSFER_NOTE_MAX_LENGTH characters.
+     */
+    private function fitTransferNotes(array $notes): array
+    {
+        $maxLength = ShipmentOrderRequestBuilderInterface::TRANSFER_NOTE_MAX_LENGTH;
+
+        // replace invalid byte sequences, which would make the request unencodable
+        $notes = array_map(
+            static fn (?string $note): string => trim(mb_scrub((string) $note, 'UTF-8')),
+            $notes
+        );
+        $notes = array_values(array_filter($notes, static fn (string $note): bool => $note !== ''));
+
+        $fit = static fn (array $lines): bool => count($lines) <= 2 && array_filter(
+            $lines,
+            static fn (string $line): bool => mb_strlen($line, 'UTF-8') > $maxLength
+        ) === [];
+        if ($fit($notes)) {
+            return $notes;
+        }
+
+        $text = trim((string) preg_replace('/\s+/u', ' ', implode(' ', $notes)));
+
+        // wrap between words
+        $lines = [];
+        $line = '';
+        foreach (explode(' ', $text) as $word) {
+            if ($line === '') {
+                $line = $word;
+            } elseif (mb_strlen($line . ' ' . $word, 'UTF-8') <= $maxLength) {
+                $line .= ' ' . $word;
+            } else {
+                $lines[] = $line;
+                $line = $word;
+            }
+        }
+        $lines[] = $line;
+        if ($fit($lines)) {
+            return $lines;
+        }
+
+        // split by characters to keep as much of the text as possible, no note starts or ends with a space
+        $lines = [];
+        while ($text !== '' && count($lines) < 2) {
+            $lines[] = rtrim(mb_substr($text, 0, $maxLength, 'UTF-8'));
+            $text = ltrim(mb_substr($text, $maxLength, null, 'UTF-8'));
+        }
+
+        return $lines;
+    }
+
     public function create(): object
     {
         if (!isset($this->data['shipper']['reference']) && !isset($this->data['shipper']['address'])) {
@@ -686,8 +745,9 @@ class ShipmentOrderRequestBuilder implements PaperlessCustomsRequestBuilderInter
                     $bankAccount->setBic($this->data['shipper']['bankData']['bic']);
                     $cod->setBankAccount($bankAccount);
                     $cod->setAccountReference($this->data['shipper']['bankData']['accountReference'] ?? null);
-                    $cod->setTransferNote1($this->data['shipper']['bankData']['notes'][0] ?? null);
-                    $cod->setTransferNote2($this->data['shipper']['bankData']['notes'][1] ?? null);
+                    $notes = $this->fitTransferNotes($this->data['shipper']['bankData']['notes'] ?? []);
+                    $cod->setTransferNote1($notes[0] ?? null);
+                    $cod->setTransferNote2($notes[1] ?? null);
                 }
 
                 $services->setCashOnDelivery($cod);

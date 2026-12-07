@@ -44,6 +44,11 @@ interface ShipmentOrderRequestBuilderInterface
     public const MSG_SERVICE_UNSUPPORTED = 'The service "%s" is not supported.';
 
     /**
+     * Maximum length of a cash on delivery transfer note (schema VASCashOnDelivery).
+     */
+    public const TRANSFER_NOTE_MAX_LENGTH = 35;
+
+    /**
      * @deprecated The value is not used; response request indices are the position of the shipment
      *             in the request. Will be removed in a future major release.
      */
@@ -92,6 +97,10 @@ interface ShipmentOrderRequestBuilderInterface
      * are required for COD payments.
      * If defaults are configured in the portal, then only the individual notes
      * (reason for payment) fields may be set per shipment order.
+     *
+     * The notes are sent as the two transfer notes of at most TRANSFER_NOTE_MAX_LENGTH
+     * characters each. Notes that do not fit are wrapped between words, longer text
+     * is cut. Invalid UTF-8 byte sequences are replaced.
      *
      * @param string[] $notes
      */
