@@ -262,7 +262,7 @@ class RequestBuilderTest extends TestCase
 
         $builder = new ShipmentOrderRequestBuilder();
         $builder->setShipperAccount('33333333330101');
-        $builder->setShipperAddress('Netresearch GmbH & Co.KG', 'DEU', '04229', 'Leipzig', 'Nonnenstraße', '11d');
+        $builder->setShipperAddress('Lufox Digital GmbH', 'DEU', '04229', 'Leipzig', 'Nonnenstraße', '11d');
         $builder->setShipmentDetails('V01PAK', new \DateTime(date('c', time() + 60 * 60 * 24)));
         $builder->setPackageDetails(2.4);
         $builder->create();
@@ -281,7 +281,7 @@ class RequestBuilderTest extends TestCase
 
         $builder = new ShipmentOrderRequestBuilder();
         $builder->setShipperAccount('33333333330101');
-        $builder->setShipperAddress('Netresearch GmbH & Co.KG', 'DEU', '04229', 'Leipzig', 'Nonnenstraße', '11d');
+        $builder->setShipperAddress('Lufox Digital GmbH', 'DEU', '04229', 'Leipzig', 'Nonnenstraße', '11d');
         $builder->setPostfiliale('Jane Doe', '502', 'DEU', '53113', 'Bonn');
         $builder->setShipmentDetails('V01PAK', new \DateTime(date('c', time() + 60 * 60 * 24)));
         $builder->setPackageDetails(2.4);

@@ -27,7 +27,7 @@ class PostOffice extends AbstractRequestData
             'shipperCity' => 'Leipzig',
             'shipperStreet' => 'Nonnenstraße',
             'shipperStreetNumber' => '11d',
-            'shipperCompany' => 'Netresearch GmbH & Co.KG',
+            'shipperCompany' => 'Lufox Digital GmbH',
 
             'recipientName' => 'John Doe',
             'recipientCountryCode' => 'DEU',

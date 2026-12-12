@@ -21,7 +21,7 @@ class CrossBorder extends AbstractRequestData
             'billingNumber' => '33333333335301',
             'productCode' => 'V53WPAK',
             'shipDate' => new \DateTime(date('Y-m-d', $tsShip)),
-            'shipperCompany' => 'Netresearch GmbH & Co.KG',
+            'shipperCompany' => 'Lufox Digital GmbH',
             'shipperCountryCode' => 'DEU',
             'shipperPostalCode' => '04229',
             'shipperCity' => 'Leipzig',

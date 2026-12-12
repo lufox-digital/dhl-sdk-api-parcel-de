@@ -25,7 +25,7 @@ class DomesticWithServices extends AbstractRequestData
             'customerReference' => 'Customer Reference',
             'returnReference' => 'Return Shipment Reference',
             'costCentre' => 'Cost Centre XY',
-            'shipperCompany' => 'Netresearch GmbH & Co.KG',
+            'shipperCompany' => 'Lufox Digital GmbH',
             'shipperCountryCode' => 'DEU',
             'shipperPostalCode' => '04229',
             'shipperCity' => 'Leipzig',

@@ -26,7 +26,7 @@ class DomesticWithReturn extends AbstractRequestData
             'shipperCity' => 'Leipzig',
             'shipperStreet' => 'Nonnenstraße',
             'shipperStreetNumber' => '11d',
-            'shipperCompany' => 'Netresearch GmbH & Co.KG',
+            'shipperCompany' => 'Lufox Digital GmbH',
 
             'recipientCountryCode' => 'DEU',
             'recipientPostalCode' => '53113',
