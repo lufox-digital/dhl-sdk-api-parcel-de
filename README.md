@@ -8,7 +8,7 @@ The DHL Parcel DE Shipping API SDK package offers an interface to the following 
 
 ### System Requirements
 
-- PHP 8.1+ with SOAP and JSON extension
+- PHP 8.3+ with SOAP and JSON extension
 
 ### Package Requirements
 

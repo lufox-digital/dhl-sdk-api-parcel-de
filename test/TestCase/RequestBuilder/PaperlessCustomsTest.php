@@ -21,7 +21,7 @@ use Psr\Log\NullLogger;
 
 class PaperlessCustomsTest extends TestCase
 {
-    private const BATCH_ID = 'bac435b6-c56b-4fad-8a98-0e76f6f0026b';
+    private const string BATCH_ID = 'bac435b6-c56b-4fad-8a98-0e76f6f0026b';
 
     private function setShipmentData(ShipmentOrderRequestBuilderInterface $builder): void
     {

@@ -28,10 +28,10 @@ use Psr\Log\Test\TestLogger;
  */
 class CreateShipmentOrdersTest extends TestCase
 {
-    private const MAX_WEIGHT = 'Error (details.weight): Maximum weight is 1 kg for a Kleinpaket – merchandise '
+    private const string MAX_WEIGHT = 'Error (details.weight): Maximum weight is 1 kg for a Kleinpaket – merchandise '
         . 'shipment. Shipments up to 31,5 kg weight can be sent as DHL Paket';
 
-    private const ADDRESS_WARNINGS = "Warning (shipper): The house number entered could not be found.\n"
+    private const string ADDRESS_WARNINGS = "Warning (shipper): The house number entered could not be found.\n"
         . 'Warning (consignee): The city entered does not match the postcode. The shipment is not codeable.';
 
     private function createService(int $statusCode, string $responseFile): ShipmentOrderServiceInterface

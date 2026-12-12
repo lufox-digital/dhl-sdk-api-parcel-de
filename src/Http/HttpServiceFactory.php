@@ -40,7 +40,7 @@ class HttpServiceFactory implements ServiceFactoryInterface, CustomsDocumentServ
     /**
      * Bodies not to be logged: PDF files, even if printable, and other binary data.
      */
-    private const LOG_OMIT_BODY_REGEX = '/%PDF-|[\x00-\x09\x0C\x0E-\x1F\x7F]/';
+    private const string LOG_OMIT_BODY_REGEX = '/%PDF-|[\x00-\x09\x0C\x0E-\x1F\x7F]/';
 
     private bool $schemaValidation = true;
 

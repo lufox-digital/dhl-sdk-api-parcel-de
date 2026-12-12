@@ -39,7 +39,10 @@ class SchemaValidatorTest extends TestCase
      */
     public static function validationErrorDataProvider(): array
     {
-        return ValidateShipmentTestProvider::validateShipmentsError();
+        return array_map(
+            static fn (array $data): array => array_slice($data, 0, 2),
+            ValidateShipmentTestProvider::validateShipmentsError()
+        );
     }
 
     /**

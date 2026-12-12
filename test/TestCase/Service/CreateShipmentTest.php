@@ -71,6 +71,20 @@ class CreateShipmentTest extends TestCase
     }
 
     /**
+     * Shipment requests that fail the schema check, without the API response (no request is sent).
+     *
+     * @return mixed[]
+     * @throws RequestValidatorException
+     */
+    public static function schemaErrorRequestDataProvider(): array
+    {
+        return array_map(
+            static fn (array $data): array => array_slice($data, 0, 2),
+            CreateShipmentTestProvider::createShipmentsError()
+        );
+    }
+
+    /**
      * Test shipment success case (all requests valid, no issues).
      *
      *
@@ -293,7 +307,7 @@ class CreateShipmentTest extends TestCase
      *
      * @throws ServiceException
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('schemaErrorDataProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('schemaErrorRequestDataProvider')]
     #[\PHPUnit\Framework\Attributes\Test]
     public function createShipmentsSchemaError(
         AuthenticationStorageInterface $authStorage,

@@ -17,12 +17,12 @@ use League\OpenAPIValidation\Schema\Exception\SchemaMismatch;
 use Psr\Http\Message\RequestInterface;
 use Psr\Log\LoggerInterface;
 
-final class RequestValidatorPlugin implements Plugin
+final readonly class RequestValidatorPlugin implements Plugin
 {
     /**
      * @param bool $strict Stop on validation failure
      */
-    public function __construct(private readonly LoggerInterface $logger, private readonly bool $strict)
+    public function __construct(private LoggerInterface $logger, private bool $strict)
     {
     }
 

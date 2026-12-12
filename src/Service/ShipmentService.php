@@ -27,7 +27,7 @@ use Psr\Http\Message\StreamFactoryInterface;
 
 class ShipmentService implements ShipmentOrderServiceInterface
 {
-    private const OPERATION_ORDERS = 'orders';
+    private const string OPERATION_ORDERS = 'orders';
 
     public function __construct(
         private readonly ClientInterface $client,

@@ -24,7 +24,7 @@ return RectorConfig::configure()
     ])
     // Target the lowest supported PHP version (composer: ^8.1) so Rector
     // does not rewrite code to syntax newer than the library supports.
-    ->withPhpVersion(PhpVersion::PHP_81)
+    ->withPhpVersion(PhpVersion::PHP_83)
     ->withPreparedSets(
         deadCode: true,
         codeQuality: true,

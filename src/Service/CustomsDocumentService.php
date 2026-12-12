@@ -23,7 +23,7 @@ use Psr\Http\Message\StreamFactoryInterface;
 
 class CustomsDocumentService implements CustomsDocumentServiceInterface
 {
-    private const OPERATION_CUSTOMS_DOCUMENTS = 'customs-documents';
+    private const string OPERATION_CUSTOMS_DOCUMENTS = 'customs-documents';
 
     public function __construct(
         private readonly ClientInterface $client,

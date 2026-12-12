@@ -22,7 +22,7 @@ class FieldLimitTest extends TestCase
     /**
      * Constants named like this are field limits and must be covered by the limit provider.
      */
-    private const LIMIT_NAME_PATTERN = '/_(MAX_LENGTH|MIN_LENGTH|LENGTH|MAX_COUNT|MAX_VALUE|PATTERN)$/';
+    private const string LIMIT_NAME_PATTERN = '/_(MAX_LENGTH|MIN_LENGTH|LENGTH|MAX_COUNT|MAX_VALUE|PATTERN)$/';
 
     /**
      * The bundled schema, found by its file name so that a re-bundled API version is picked up.
@@ -89,7 +89,7 @@ class FieldLimitTest extends TestCase
         [$schema, $property] = explode('.', $field);
         $expected = $this->schemas()[$schema]['properties'][$property][$keyword];
 
-        self::assertSame($expected, constant(Builder::class . '::' . $constant));
+        self::assertSame($expected, Builder::{$constant});
     }
 
     public function testBillingNumberLengthMatchesSchemaPattern(): void

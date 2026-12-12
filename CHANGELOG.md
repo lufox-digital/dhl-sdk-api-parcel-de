@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+- Require `netresearch/jsonmapper` 6.x.
+- Require `league/openapi-psr7-validator` 0.24.
+
+### Removed
+
+- PHP 8.1 and 8.2 are no longer supported. The minimum PHP version is 8.3.
+
 ## 1.7.0
 
 ### Added

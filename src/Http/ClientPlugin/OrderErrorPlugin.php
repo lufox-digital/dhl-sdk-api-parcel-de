@@ -22,9 +22,9 @@ use Psr\Log\LoggerInterface;
  *
  * On request errors, throw an HTTP exception with message extracted from response.
  */
-final class OrderErrorPlugin implements Plugin
+final readonly class OrderErrorPlugin implements Plugin
 {
-    public function __construct(private readonly LoggerInterface $logger)
+    public function __construct(private LoggerInterface $logger)
     {
     }
 

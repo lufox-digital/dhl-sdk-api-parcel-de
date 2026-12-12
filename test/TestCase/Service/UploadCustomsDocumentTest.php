@@ -31,7 +31,7 @@ use Riverline\MultiPartParser\Converters\PSR7;
 
 class UploadCustomsDocumentTest extends TestCase
 {
-    private const PDF = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n1 0 obj\n<<>>\nendobj\r\n%%EOF\n";
+    private const string PDF = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n1 0 obj\n<<>>\nendobj\r\n%%EOF\n";
 
     private Client $httpClient;
 
