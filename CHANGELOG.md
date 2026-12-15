@@ -5,18 +5,6 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
-
-### Changed
-
-- Require `netresearch/jsonmapper` 6.x.
-- Require `league/openapi-psr7-validator` 0.24.
-- Name Lufox Digital GmbH as author and copyright holder.
-
-### Removed
-
-- PHP 8.1 and 8.2 are no longer supported. The minimum PHP version is 8.3.
-
 ## 1.7.0
 
 ### Added
@@ -35,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Updated JsonMapper to 6.x
+- Updated OpenAPI PSR-7 Validator to 0.24
+- Updated PHPUnit to 12.x
 - Updated DHL API schema to v2.2.0
 - The messages of `validateShipments()` no longer contain empty parentheses for validation messages without a
   property: `Error: …` instead of `Error (): …`
@@ -42,17 +33,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   credentials, and for error responses with content type `application/problem+json`
 - PDF files are never logged, even if they consist of printable characters only
 
+### Removed
+
+- PHP 8.1 and 8.2 support
+
 ### Fixed
 
 - The HTTP status is available as exception code if an error response announces JSON but has no valid JSON body
 - Cash on delivery transfer notes are shortened to the API limit of two notes with 35 characters each, counted
   in characters: text that does not fit is wrapped between words, split within words if that is not enough, and
   cut after the second note; invalid UTF-8 is replaced
-
-## 1.6.1
-
-### Fixed
-
 - `setIdentCheck()` now transmits the last name as `services.identCheck.lastName` and the first name as
   `services.identCheck.firstName`; previously both values were swapped (DHLGW-1611). Callers that swapped
   the arguments to work around this must pass them in the documented order `($lastName, $firstName)`
